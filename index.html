@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Challenge</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+    }
+    .title {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #6a00ff;
+      padding: 14px 20px;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      margin: 10px 0;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+    .btn:hover { background: #5200c9; }
+    .hidden { display: none; }
+    .album, .quiz-area { margin-top: 20px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: none;
+    }
+    .timer {
+      font-size: 22px;
+      margin: 15px 0;
+      color: #ff4b4b;
+    }
+    .song-line {
+      background: #1a1a1a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="home">
+      <h1 class="title">🎵 Music Memory Challenge</h1>
+      <p>Escolha seu artista favorito:</p>
+      <button class="btn" onclick="chooseArtist('taylor')">Taylor Swift</button>
+      <button class="btn" onclick="chooseArtist('billie')">Billie Eilish</button>
+      <button class="btn" onclick="chooseArtist('harry')">Harry Styles</button>
+    </div>
+
+    <div id="albums" class="hidden"></div>
+
+    <div id="quiz" class="hidden">
+      <h2 id="albumTitle"></h2>
+      <div class="timer" id="timer">Tempo: 10:00</div>
+      <div id="songList"></div>
+      <button class="btn" onclick="finishGame()">Finalizar</button>
+    </div>
+
+    <div id="result" class="hidden"></div>
+  </div>
+
+<script>
+const data = {
+  taylor: {
+    name: "Taylor Swift",
+    albums: {
+      "reputation": ["...Ready For It?", "End Game", "I Did Something Bad", "Don't Blame Me", "Delicate"],
+      "1989": ["Welcome To New York", "Blank Space", "Style", "Out Of The Woods", "Shake It Off"],
+    }
+  },
+  billie: {
+    name: "Billie Eilish",
+    albums: {
+      "When We All Fall Asleep": ["Bad Guy", "Xanny", "All The Good Girls Go To Hell", "Wish You Were Gay", "Bury A Friend"],
+    }
+  },
+  harry: {
+    name: "Harry Styles",
+    albums: {
+      "Fine Line": ["Golden", "Watermelon Sugar", "Adore You", "Lights Up", "Cherry"],
+    }
+  }
+};
+let chosenArtist = null;
+let chosenAlbum = null;
+let timeLeft = 600;
+let timerInterval;
+function chooseArtist(a){
+  chosenArtist = a;
+  const albums = data[a].albums;
+  let html = `<h2>Álbuns de ${data[a].name}</h2>`;
+  Object.keys(albums).forEach(album => {
+    html += `<button class='btn' onclick="chooseAlbum('${album}')">${album}</button>`;
+  });
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('albums').classList.remove('hidden');
+  document.getElementById('albums').innerHTML = html;
+}
+function chooseAlbum(album){
+  chosenAlbum = album;
+  const songs = data[chosenArtist].albums[album];
+  document.getElementById('albums').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  document.getElementById('albumTitle').innerText = `${album}`;
+  let listHTML = '';
+  songs.forEach((s, i) => {
+    listHTML += `<div class='song-line'>Música ${i+1}: <input id='song${i}' placeholder='Digite o nome'></div>`;
+  });
+  document.getElementById('songList').innerHTML = listHTML;
+  startTimer();
+}
+function startTimer(){
+  timerInterval = setInterval(() => {
+    const min = Math.floor(timeLeft/60);
+    const sec = String(timeLeft%60).padStart(2,'0');
+    document.getElementById('timer').innerText = `Tempo: ${min}:${sec}`;
+    if(timeLeft <= 0){ finishGame(); }
+    timeLeft--;
+  },1000);
+}
+function finishGame(){
+  clearInterval(timerInterval);
+  const songs = data[chosenArtist].albums[chosenAlbum];
+  let score = 0;
+  songs.forEach((song, i) => {
+    let answer = document.getElementById(`song${i}`).value.trim().toLowerCase();
+    if(answer === song.toLowerCase()) score++;
+  });
+  let resultHTML = `<h2>Resultado</h2><p>Você acertou ${score} de ${songs.length} músicas!</p>`;
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('result').innerHTML = resultHTML;
+}
+</script>
+</body>
+</html>
